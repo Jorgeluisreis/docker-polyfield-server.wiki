@@ -2,8 +2,6 @@
 
 Welcome to the Docker Polyfield Server documentation. This wiki provides comprehensive guides and reference materials for setting up and managing your Polyfield server.
 
-## 📚 Documentation
-
 ### Configuration Reference
 
 - **[Quick Reference](https://github.com/Jorgeluisreis/docker-polyfield-server/wiki/Environment#quick-reference)** - Summary table of all variables
