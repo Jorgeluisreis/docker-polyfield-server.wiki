@@ -352,7 +352,7 @@ environment:
 
 **Type:** String or comma-separated list  
 **Required:** No  
-**Default:** `DEFAULT` (includes: map_load, player_banned, player_kicked, banned_users_loaded, xp_added, admin_granted, server_list_created, team_switched, match_end, server_restarting)  
+**Default:** `DEFAULT` (includes: map_load, player_banned, player_kicked, player_votekicked, player_high_ping, banned_users_loaded, xp_added, admin_granted, server_list_created, team_switched, match_end, server_restarting)  
 **Options:**
 - `ALL` or `*` or `DEFAULT` — use the default event set
 - Comma-separated list of specific events
@@ -363,6 +363,8 @@ Specify which events you want to persist in per-map logs. Only applies when `LOG
 - `map_load` — when a map loads
 - `player_banned` — when a player is banned
 - `player_kicked` — when a player is kicked from the server
+- `player_votekicked` — when a player is kicked by vote (players vote)
+- `player_high_ping` — when a player receives a warning for high ping
 - `banned_users_loaded` — when the ban list is loaded
 - `xp_added` — when the map ends (by time limit or max score) and a new match starts automatically
 - `admin_granted` — when admin privileges are granted
@@ -389,6 +391,12 @@ environment:
 # Log team switches and match ends
 environment:
   - LOG_EVENTS=team_switched,match_end
+```
+
+```yaml
+# Log votekicks and high ping warnings
+environment:
+  - LOG_EVENTS=player_votekicked,player_high_ping
 ```
 
 ---
@@ -547,12 +555,15 @@ Example:
 Each log file contains events like:
 
 ```
-2025-19-11 08:00 | map_log_created: Mortain France
-2025-19-11 08:01 | map_load: [PlayerControl][Server] loading map: Mortain France
-2025-19-11 08:05 | player_banned: Player123 banned for cheating
-2025-19-11 08:10 | player_kicked: [GameManager] Halks was in kicked list for: racism
-2025-19-11 08:15 | team_switched: [Player2] Halks switched to Blue team
-2025-19-11 08:30 | server_restarting: Restart requested (sentinel found)
+2025-19-11 08:00:00 | map_log_created: Mortain France
+2025-19-11 08:01:15 | map_load: [PlayerControl][Server] loading map: Mortain France
+2025-19-11 08:05:30 | player_banned: Player123 banned for cheating
+2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: racism
+2025-19-11 08:12:20 | player_votekicked: [GameManager] votekicked: Player24
+2025-19-11 08:12:21 | player_votekicked: [PlayerControl] Player24 recived warn: Reason: players vote.
+2025-19-11 08:15:00 | player_high_ping: [PlayerControl] Player100 recived warn: Reason: high ping.
+2025-19-11 08:15:30 | team_switched: [Player2] Halks switched to Blue team
+2025-19-11 08:30:00 | server_restarting: Restart requested (sentinel found)
 ```
 
 ---
