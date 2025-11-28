@@ -558,7 +558,7 @@ Each log file contains events like:
 2025-19-11 08:00:00 | map_log_created: Mortain France
 2025-19-11 08:01:15 | map_load: [PlayerControl][Server] loading map: Mortain France
 2025-19-11 08:05:30 | player_banned: Player123 banned for cheating
-2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: racism
+2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: hack
 2025-19-11 08:12:20 | player_votekicked: [GameManager] votekicked: Player24
 2025-19-11 08:12:21 | player_votekicked: [PlayerControl] Player24 recived warn: Reason: players vote.
 2025-19-11 08:15:00 | player_high_ping: [PlayerControl] Player100 recived warn: Reason: high ping.
