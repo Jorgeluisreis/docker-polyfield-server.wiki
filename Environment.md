@@ -43,7 +43,7 @@ environment:
 **Type:** String  
 **Required:** No  
 **Default:** `true`  
-**Options:** ``true`, `false`
+**Options:** `true`, `false`
 
 Enable or disable the built-in anti-cheat system.
 
