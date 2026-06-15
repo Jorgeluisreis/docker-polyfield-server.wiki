@@ -11,7 +11,6 @@ This document describes all environment variables you can use to configure your 
 | `starting_port` | Yes | — | UDP port for game traffic |
 | `username` | Yes | — | Host player name in scoreboard |
 | `LOG_MONITOR_ENABLED` | No | `false` | Enable real-time log monitoring |
-| `LOG_MAP_TO_STDOUT` | No | `false` | Output per-map logs to container stdout |
 | `LOG_EVENTS` | No | `DEFAULT` | Which events to persist in per-map logs |
 | `RESTART_ENABLED` | No | `false` | Enable scheduled restarts |
 | `RESTART_AT_HOUR` | No | — | Daily restart time (HH or HH:MM) |
