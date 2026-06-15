@@ -11,10 +11,15 @@ This document describes all environment variables you can use to configure your 
 | `starting_port` | Yes | — | UDP port for game traffic |
 | `username` | Yes | — | Host player name in scoreboard |
 | `LOG_MONITOR_ENABLED` | No | `false` | Enable real-time log monitoring |
+| `LOG_MAP_TO_STDOUT` | No | `false` | Output per-map logs to container stdout |
 | `LOG_EVENTS` | No | `DEFAULT` | Which events to persist in per-map logs |
 | `RESTART_ENABLED` | No | `false` | Enable scheduled restarts |
 | `RESTART_AT_HOUR` | No | — | Daily restart time (HH or HH:MM) |
 | `RESTART_INTERVAL_HOURS` | No | — | Restart interval in hours (1-24) |
+| `PRESERVE_DATA_ON_UPDATE` | No | `true` | Preserve editor/ and logs/ during updates |
+| `anti_cheat` | No | `enabled` | Enable server-side anti-cheat |
+| `weather_override` | No | `none` | Force specific weather type |
+| `optimize_network` | No | `true` | Enable network optimizations |
 
 ---
 
@@ -32,6 +37,48 @@ Sets the timezone for the container. This affects log timestamps and restart sch
 ```yaml
 environment:
   - TZ=America/Sao_Paulo
+```
+
+### `anti_cheat`
+
+**Type:** String  
+**Required:** No  
+**Default:** `enabled`  
+**Options:** `enabled`, `disabled`, `true`, `false`
+
+Enable or disable the built-in anti-cheat system.
+
+```yaml
+environment:
+  - anti_cheat=enabled
+```
+
+### `weather_override`
+
+**Type:** String  
+**Required:** No  
+**Default:** `none`  
+**Options:** `none`, `random`, `clear`, `rain`, `snow`
+
+Forces a specific weather type for the match.
+
+```yaml
+environment:
+  - weather_override=clear
+```
+
+### `optimize_network`
+
+**Type:** Boolean  
+**Required:** No  
+**Default:** `true`  
+**Options:** `true`, `false`
+
+Enables internal network optimizations for better performance.
+
+```yaml
+environment:
+  - optimize_network=true
 ```
 
 ---
@@ -347,6 +394,7 @@ environment:
 - Creates per-map log files in `logs/` directory
 - Filenames: `{mapname}_YYYY-MM-DD_HH-MM.log`
 - Each log contains events like player bans, XP awards, admin grants, team switches, etc.
+- If **RESTART_ENABLED** is `TRUE`, it allows the server to be restarted safely.
 
 ### `LOG_EVENTS`
 
@@ -410,7 +458,7 @@ environment:
 **Default:** `false`  
 **Options:** `true`, `false`
 
-Enable scheduled automatic restarts. You must also set **either** `RESTART_AT_HOUR` or `RESTART_INTERVAL_HOURS`.
+Enable scheduled automatic restarts. You must also set **either** `RESTART_AT_HOUR` or `RESTART_INTERVAL_HOURS`. If **LOG_MONITOR_ENABLED** is `TRUE`, it allows the server to be restarted safely, respecting the map being played at the scheduled time.
 
 ```yaml
 environment:
@@ -530,7 +578,7 @@ services:
       - npc_difficulty=1
       - transform_sync_rate=3
     volumes:
-      - ./data:/root/.config/unity3d/Mohammad Alizade/Polyfield/
+      - ./data:/root/
     ports:
       - "7777:7777/udp"
     restart: unless-stopped
@@ -558,7 +606,7 @@ Each log file contains events like:
 2025-19-11 08:00:00 | map_log_created: Mortain France
 2025-19-11 08:01:15 | map_load: [PlayerControl][Server] loading map: Mortain France
 2025-19-11 08:05:30 | player_banned: Player123 banned for cheating
-2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: hack
+2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: racism
 2025-19-11 08:12:20 | player_votekicked: [GameManager] votekicked: Player24
 2025-19-11 08:12:21 | player_votekicked: [PlayerControl] Player24 recived warn: Reason: players vote.
 2025-19-11 08:15:00 | player_high_ping: [PlayerControl] Player100 recived warn: Reason: high ping.
