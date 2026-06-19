@@ -16,7 +16,7 @@ This document describes all environment variables you can use to configure your 
 | `RESTART_ENABLED` | No | `false` | Enable scheduled restarts |
 | `RESTART_AT_HOUR` | No | — | Daily restart time (HH or HH:MM) |
 | `RESTART_INTERVAL_HOURS` | No | — | Restart interval in hours (1-24) |
-| `PRESERVE_DATA_ON_UPDATE` | No | `true` | Preserve editor/ and logs/ during updates |
+| `PRESERVE_DATA_ON_UPDATE` | No | `true` | Preserve banned-users.txt, editor/ and logs/ during updates |
 | `anti_cheat` | No | `enabled` | Enable server-side anti-cheat |
 | `weather_override` | No | `none` | Force specific weather type |
 | `optimize_network` | No | `true` | Enable network optimizations |
