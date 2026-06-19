@@ -11,6 +11,7 @@ This document describes all environment variables you can use to configure your 
 | `starting_port` | Yes | — | UDP port for game traffic |
 | `username` | Yes | — | Host player name in scoreboard |
 | `LOG_MONITOR_ENABLED` | No | `false` | Enable real-time log monitoring |
+| `LOG_TO_STDOUT` | No | `false` | Mirror filtered logs to container stdout |
 | `LOG_EVENTS` | No | `DEFAULT` | Which events to persist in per-map logs |
 | `RESTART_ENABLED` | No | `false` | Enable scheduled restarts |
 | `RESTART_AT_HOUR` | No | — | Daily restart time (HH or HH:MM) |
@@ -145,7 +146,7 @@ environment:
 
 ### `admin_code`
 
-**Type:** String  
+**Type:** Integer  
 **Required:** No  
 **Default:** *(empty)*  
 **Example:** `123456`
@@ -192,7 +193,7 @@ environment:
 **Default:** `Normandy`  
 **Example:** `Normandy`
 
-Maps in the rotation. Server will cycle through these maps. If not specified, the default map `Normandy` is used. To add custom maps, place the map folders in `data/editor/` where the folder name matches the map name.
+Maps in the rotation. Server will cycle through these maps. If not specified, the default map `Normandy` is used. To add custom maps, place the map folders in `editor/` where the folder name matches the map name.
 
 ```yaml
 environment:
@@ -395,11 +396,26 @@ environment:
 - Each log contains events like player bans, XP awards, admin grants, team switches, etc.
 - If **RESTART_ENABLED** is `TRUE`, it allows the server to be restarted safely.
 
+### `LOG_TO_STDOUT`
+
+**Type:** Boolean  
+**Required:** No  
+**Default:** `false`  
+**Options:** `true`, `false`
+
+When `LOG_MONITOR_ENABLED=true`, this setting controls whether the filtered events (defined by `LOG_EVENTS`) are also printed to the container's standard output. Setting this to `true` will cause these events to appear in `docker logs` in real-time.
+
+```yaml
+environment:
+  - LOG_MONITOR_ENABLED=true
+  - LOG_TO_STDOUT=true
+```
+
 ### `LOG_EVENTS`
 
 **Type:** String or comma-separated list  
 **Required:** No  
-**Default:** `DEFAULT` (includes: map_load, player_banned, player_kicked, player_votekicked, player_high_ping, banned_users_loaded, xp_added, admin_granted, server_list_created, team_switched, match_end, server_restarting)  
+**Default:** `DEFAULT` (includes: map_load, player_banned, player_kicked, player_votekicked, player_high_ping, xp_added, admin_granted, server_list_created, team_switched, match_end, server_restarting)  
 **Options:**
 - `ALL` or `*` or `DEFAULT` — use the default event set
 - Comma-separated list of specific events
@@ -408,11 +424,10 @@ Specify which events you want to persist in per-map logs. Only applies when `LOG
 
 **Default events included:**
 - `map_load` — when a map loads
-- `player_banned` — when a player is banned
+- `player_banned` — when a player is banned (includes manual bans and SEI anti-cheat bans)
 - `player_kicked` — when a player is kicked from the server
 - `player_votekicked` — when a player is kicked by vote (players vote)
 - `player_high_ping` — when a player receives a warning for high ping
-- `banned_users_loaded` — when the ban list is loaded
 - `xp_added` — when the map ends (by time limit or max score) and a new match starts automatically
 - `admin_granted` — when admin privileges are granted
 - `server_list_created` — when the server list is created
@@ -549,6 +564,7 @@ services:
       # Logging
       - LOG_MONITOR_ENABLED=true
       - LOG_EVENTS=ALL
+      - LOG_TO_STDOUT=true
       
       # Restart scheduling
       - RESTART_ENABLED=true
@@ -558,11 +574,14 @@ services:
       - TZ=America/Sao_Paulo
       
       # Server settings
+      - anti_cheat=enabled
+      - weather_override=none
+      - optimize_network=true
       - platforms=Android,IPhonePlayer
       - admin_code=123456
       - allow_votekick=true
       - allow_flycam=false
-      - match_map=Mortain France
+      - match_map=Mortain France,Normandy
       - match_type=conquest, team death-match
       - max_ping=250
       - max_players=64
@@ -605,6 +624,7 @@ Each log file contains events like:
 2025-19-11 08:00:00 | map_log_created: Mortain France
 2025-19-11 08:01:15 | map_load: [PlayerControl][Server] loading map: Mortain France
 2025-19-11 08:05:30 | player_banned: Player123 banned for cheating
+2025-19-11 08:06:00 | player_banned: [SEI] banning user [123]Player123 for Dead_Shooting-Latency_Spam(11), cheat-score (10)
 2025-19-11 08:10:45 | player_kicked: [GameManager] Halks was in kicked list for: racism
 2025-19-11 08:12:20 | player_votekicked: [GameManager] votekicked: Player24
 2025-19-11 08:12:21 | player_votekicked: [PlayerControl] Player24 recived warn: Reason: players vote.
