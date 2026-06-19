@@ -654,7 +654,7 @@ Make sure:
 
 **Wrong timezone in logs**
 
-Set the `TZ` environment variable to your desired timezone (e.g., `America/Sao_Paulo`, `UTC`).
+Set the `TZ` environment variable to your desired timezone (e.g., `America/Sao_Paulo`).
 
 ---
 
