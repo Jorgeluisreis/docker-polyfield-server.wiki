@@ -436,8 +436,6 @@ ArgumentOutOfRangeException: Index was out of range.
 
 When `LOG_MONITOR_ENABLED=true`, this setting controls whether the filtered events (defined by `LOG_EVENTS`) are also printed to the container's standard output. Setting this to `true` will cause these events to appear in `docker logs` in real-time.
 
-When `LOG_SERVER_ERRORS=true`, detected server errors are also printed to the container's standard output when this option is enabled.
-
 ```yaml
 environment:
   - LOG_MONITOR_ENABLED=true
