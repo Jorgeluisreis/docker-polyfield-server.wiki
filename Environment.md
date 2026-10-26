@@ -12,7 +12,9 @@ This document describes all environment variables you can use to configure your 
 | `username` | Yes | — | Host player name in scoreboard |
 | `LOG_MONITOR_ENABLED` | No | `false` | Enable real-time log monitoring |
 | `LOG_TO_STDOUT` | No | `false` | Mirror filtered logs to container stdout |
+| `LOG_SERVER_ERRORS` | No | `false` | Append detected Unity/.NET server errors to `server_errors.log` |
 | `LOG_EVENTS` | No | `DEFAULT` | Which events to persist in per-map logs |
+| `RAW_LOG_RETENTION` | No | `0` | Number of previous raw server logs to retain after each relaunch |
 | `RESTART_ENABLED` | No | `false` | Enable scheduled restarts |
 | `RESTART_AT_HOUR` | No | — | Daily restart time (HH or HH:MM) |
 | `RESTART_INTERVAL_HOURS` | No | — | Restart interval in hours (1-24) |
@@ -396,6 +398,35 @@ environment:
 - Each log contains events like player bans, XP awards, admin grants, team switches, etc.
 - If **RESTART_ENABLED** is `TRUE`, it allows the server to be restarted safely.
 
+The unfiltered server output is stored separately in the `raw_logs/` directory as `server_raw.log`.
+
+### `LOG_SERVER_ERRORS`
+
+**Type:** Boolean  
+**Required:** No  
+**Default:** `false`  
+**Options:** `true`, `false`
+
+When enabled, the monitor detects Unity/.NET exceptions and fatal server conditions, then appends the complete error and stack trace only to `logs/server_errors.log`. Ordinary Unity messages such as unsupported shader warnings are ignored. Each entry includes `map_context` and `phase`, but server errors are never written to the per-map logs.
+
+This option requires `LOG_MONITOR_ENABLED=true`.
+
+```yaml
+environment:
+  - LOG_MONITOR_ENABLED=true
+  - LOG_SERVER_ERRORS=true
+```
+
+The file is incremental and is not rotated automatically. It can contain errors such as `NullReferenceException`, `ArgumentOutOfRangeException`, `IndexOutOfRangeException`, `InvalidOperationException`, `UnityException`, and other Unity/.NET exceptions or fatal conditions followed by their stack traces.
+
+Example global entry:
+
+```
+25/10/2026 14:32:10 | server_error | map_context=OpenField | phase=match
+ArgumentOutOfRangeException: Index was out of range.
+  at System.Collections.Generic.List`1[T].RemoveAt (System.Int32 index)
+```
+
 ### `LOG_TO_STDOUT`
 
 **Type:** Boolean  
@@ -404,6 +435,8 @@ environment:
 **Options:** `true`, `false`
 
 When `LOG_MONITOR_ENABLED=true`, this setting controls whether the filtered events (defined by `LOG_EVENTS`) are also printed to the container's standard output. Setting this to `true` will cause these events to appear in `docker logs` in real-time.
+
+When `LOG_SERVER_ERRORS=true`, detected server errors are also printed to the container's standard output when this option is enabled.
 
 ```yaml
 environment:
@@ -516,33 +549,33 @@ environment:
 **Important:**
 - You **cannot** set both `RESTART_AT_HOUR` and `RESTART_INTERVAL_HOURS` at the same time. Choose one.
 - When a restart occurs, the container emits a `server_restarting` event into the logs (if log monitoring is enabled).
-- The raw server log (`server_raw.log`) is deleted at restart to avoid persisting large runtime output.
+- Raw log rotation is controlled by `RAW_LOG_RETENTION`.
 
 ---
 
 ## Advanced Configuration
 
-### `ROTATE_RAW_ON_RESTART`
+### `RAW_LOG_RETENTION`
 
-**Type:** Boolean  
+**Type:** Non-negative integer  
 **Required:** No  
-**Default:** `true`  
-**Options:** `true`, `false`
+**Default:** `0`  
+**Options:** `0` or any positive integer  
+**Example:** `5`
 
-Controls whether the raw server log (`server_raw.log`) is removed when a restart occurs. Set to `false` to keep the raw log file intact across restarts.
+Controls how many previous raw server logs are kept when the server is relaunched. The variable is read again for each automatic relaunch.
+
+- Omitted or set to `0`: delete the previous raw log and create a new one.
+- Greater than `0`: archive and keep that number of previous raw logs.
+
+Archived files are stored in `raw_logs/` using the format `server_raw_YYYY-MM-DD_HH-mm-ss.log`. If more files exist than the configured retention value, the oldest ones are removed.
 
 ```yaml
 environment:
-  - ROTATE_RAW_ON_RESTART=true
+  - RAW_LOG_RETENTION=5
 ```
 
-### `RAW_LOG_MAX_BYTES`
-
-**Type:** Integer  
-**Required:** No  
-**Default:** `0` (disabled)
-
-Reserved for future use. Currently not enforced. Intended to trigger rotation when the raw log exceeds this size in bytes.
+Rotation occurs only when the server is relaunched. There is no size-based rotation or compression.
 
 ---
 
@@ -563,8 +596,10 @@ services:
       
       # Logging
       - LOG_MONITOR_ENABLED=true
+      - LOG_SERVER_ERRORS=true
       - LOG_EVENTS=ALL
       - LOG_TO_STDOUT=true
+      - RAW_LOG_RETENTION=5
       
       # Restart scheduling
       - RESTART_ENABLED=true
@@ -632,6 +667,28 @@ Each log file contains events like:
 2025-19-11 08:15:30 | team_switched: [Player2] Halks switched to Blue team
 2025-19-11 08:30:00 | server_restarting: Restart requested (sentinel found)
 ```
+
+The raw, unfiltered server output is written separately to:
+
+```
+./data/raw_logs/server_raw.log
+```
+
+When `LOG_SERVER_ERRORS=true`, detected Unity/.NET errors are appended to:
+
+```
+./data/logs/server_errors.log
+```
+
+This file is global and incremental. Server errors are kept exclusively in this file and are not written to the per-map logs. It is not rotated automatically.
+
+When `RAW_LOG_RETENTION` is greater than `0`, previous raw logs are archived in the same directory:
+
+```
+./data/raw_logs/server_raw_2026-10-24_10-05-00.log
+```
+
+If `RAW_LOG_RETENTION` is omitted or set to `0`, the previous `server_raw.log` is deleted when the server is relaunched. Existing installations using the old path `./data/server_raw.log` are migrated automatically to `./data/raw_logs/server_raw.log`.
 
 ---
 
